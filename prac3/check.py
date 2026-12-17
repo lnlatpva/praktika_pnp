@@ -1,42 +1,38 @@
 from service import check
 
 N = 25
-L = 100 + N % 20
+K = 8 + N % 5
 
 def report(case, expected, actual):
     status = "PASS" if actual == expected else "FAIL"
     print(case, expected, actual, status, sep=" | ")
 
+#основные тест-кейсы
 cases = [
-    (0, "OK"),
-    (L, "OK"),
-    (0.5, "OK"),
-    (-1, "RANGE"),
-    (L + 1, "RANGE"),
-    ("15", "TYPE"),
-    (True, "TYPE")
+([0, 60], "OK"),
+([30] * K, "OK"),
+(None, "TYPE"),
+([], "EMPTY"),
+([30, True], "BAD_ITEM"),
+([61], "BAD_ITEM"),
+([-1], "BAD_ITEM"),
+([None] * (K + 1), "OVERLOAD")
 ]
+print(f"N = {N}, K = {K}")
 
-for i, (value, expected) in enumerate(cases, 1):
-    report(f"A-{i:02}", expected, check(value, L))
+for i, (values, expected) in enumerate(cases, 1):
+    report(f"Б-{i:02}", expected, check(values, K))
 
-answers = [check(L + i % 2, L) for i in range(10000)]
+#Б-09. стресс-тест: перегрузка и следующий обычный пакет
+overload_result = check([30] * (1000 * K), K)
+recovery_result = check([30], K)
 
-actual = (
-    answers.count("OK"),
-    answers.count("RANGE"),
-    check(0, L)
-)
+actual = (overload_result, recovery_result)
+report("Б-09", ("OVERLOAD", "OK"), actual)
 
-report("A-08", (5000, 5000, "OK"), actual)
+#Б-10. дополнительная проверка восстановления
+overload_result = check([30] * (1000 * K), K)
+recovery_result = check([30] * K, K)
 
-# A-09. Дополнительное испытание на восстановление
-answers = [check(L + i % 2, L) for i in range(10001)]
-
-actual = (
-    answers.count("OK"),
-    answers.count("RANGE"),
-    check(0, L)
-)
-
-report("A-09", (5001, 5000, "OK"), actual)
+actual = (overload_result, recovery_result)
+report("Б-10", ("OVERLOAD", "OK"), actual) 

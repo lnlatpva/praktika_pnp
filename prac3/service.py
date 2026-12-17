@@ -1,8 +1,16 @@
-def check(value, limit):
-    if type(value) not in (int, float):
+def check(values, capacity):
+    #проверка типа входных данных
+    if not isinstance(values, list):
         return "TYPE"
-
-    if not 0 <= value <= limit:
-        return "RANGE"
-
+    #проверка на пустой список
+    if not values:
+        return "EMPTY"
+    #проверка вместимости пакета
+    if len(values) > capacity:
+        return "OVERLOAD"
+    #проверка элементов списка
+    for x in values:
+        if type(x) not in (int, float) or not 0 <= x <= 60:
+            return "BAD_ITEM"
+    #все проверки пройдены успешно
     return "OK"
